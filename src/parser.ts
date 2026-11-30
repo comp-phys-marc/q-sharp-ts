@@ -294,7 +294,7 @@ class Parser {
             case Token.AND:
                 return [new And()];
             case Token.CCNOT:
-                return this.twoQubitGate(tokens.slice(1), CCNOT);
+                return this.threeQubitGate(tokens.slice(1), CCNOT);
             case Token.CNOT:
                 return this.twoQubitGate(tokens.slice(1), CNOT);
             case Token.Ex:
@@ -504,8 +504,43 @@ class Parser {
             } else {
                 throw BadApplicationError;
             }
+        } else {
+            throw BadApplicationError;
         }
         return [new gateClass(qubit, secondQubit)];
+    }
+
+    /**
+     * Parses a three qubit gate application.
+     * @param tokens - Tokens to parse.
+     * @return A parsed gate application.
+     */
+    threeQubitGate(tokens:Array<[Token, (number | String)?]>, gateClass): Array<AstNode> {
+        let qubit: Qubit | Variable | GetParam | Id;
+        let secondQubit:  Qubit | Variable | GetParam | Id;
+        let thirdQubit:  Qubit | Variable | GetParam | Id;
+        let consumed: number;
+        if (this.matchNext(tokens, [Token.Lbrac, Token.Identifier])) {
+            tokens = tokens.slice(1);
+            [qubit, consumed] = this.parseSymbol(tokens);
+            tokens = tokens.slice(consumed);
+            if (this.matchNext(tokens, [Token.Comma, Token.Identifier])) {
+                tokens = tokens.slice(1);
+                [secondQubit, consumed] = this.parseSymbol(tokens);
+                tokens = tokens.slice(consumed);
+                if (this.matchNext(tokens, [Token.Comma, Token.Identifier])) {
+                    tokens = tokens.slice(1);
+                    [thirdQubit, consumed] = this.parseSymbol(tokens);
+                } else {
+                    throw BadApplicationError;
+                }
+            } else {
+                throw BadApplicationError;
+            }
+        } else {
+            throw BadApplicationError;
+        }
+        return [new gateClass(qubit, secondQubit, thirdQubit)];
     }
 
     /**
@@ -527,6 +562,8 @@ class Parser {
             } else {
                 throw BadApplicationError;
             }
+        } else {
+            throw BadApplicationError;
         }
         return [new gateClass(rads, qubit)];
     }
@@ -539,12 +576,23 @@ class Parser {
     unitary(tokens:Array<[Token, (number | String)?]>): Array<AstNode> {
         let row = [];
         while (!(this.matchNext(tokens, [Token.Rsqbrac]))) {
-            if (!(this.matchNext(tokens, [Token.Lsqbrac]))) {
-                let complex = parseComplex(tokens[1].toString());
-                row.push(complex);
+            if (this.matchNext(tokens, [Token.Comma])) {
+                tokens = tokens.slice(1);
+            } else if (!(this.matchNext(tokens, [Token.Lsqbrac]))) {
+                // Rebuild the complex literal from its tokens, e.g. Int 1, Plus, Int 2, Identifier j -> "1+2j"
+                let literal = "";
                 while (!(this.matchNext(tokens, [Token.Comma])) && !(this.matchNext(tokens, [Token.Rsqbrac]))) {
+                    let [tok, val] = tokens[0];
+                    if (val !== undefined) {
+                        literal += val.toString();
+                    } else if (tok == Token.Plus) {
+                        literal += "+";
+                    } else if (tok == Token.Minus) {
+                        literal += "-";
+                    }
                     tokens = tokens.slice(1);
                 }
+                row.push(parseComplex(literal));
             } else {
                 row.push(this.unitary(tokens.slice(1)));
             }
@@ -581,6 +629,8 @@ class Parser {
             } else {
                 throw BadApplicationError;
             }
+        } else {
+            throw BadApplicationError;
         }
     }
 
@@ -1269,7 +1319,7 @@ class Parser {
             this.libraries.push(name[0].repr);
 
             if (token[1] != 'Std' && token[1] != 'Microsoft') {
-                const q_sharp = fs.readFileSync(this.filePath + name.slice(1, name.length - 1) + '.qs', 'utf8');
+                const q_sharp = fs.readFileSync(this.filePath + name[0].repr + '.qs', 'utf8');
             
                 const lexer = new Lexer(q_sharp, 0);
                 const tokens = lexer.lex();
