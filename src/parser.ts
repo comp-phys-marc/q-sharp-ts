@@ -645,6 +645,28 @@ class Parser {
         let nonParam = false;
         let consumed:number = 0;
         while (tokens.length > 0 && !nonParam) {
+            if (this.matchNext(tokens, [Token.Lbrac])) {
+                let i = 1;
+                let depth = 1;
+                while (i < tokens.length && depth > 0) {
+                    if (this.matchNext(tokens.slice(i), [Token.Lbrac])) {
+                        depth++;
+                    } else if (this.matchNext(tokens.slice(i), [Token.Rbrac])) {
+                        depth--;
+                    }
+                    i++;
+                }
+
+                if (depth == 0) {
+                    const [inner, innerConsumed] = this.parseExpression(tokens.slice(1, i - 1));
+                    inner.repr = `(${inner.repr})`;
+                    elements.push(inner);
+                    consumed += i;
+                    tokens = tokens.slice(i);
+                    continue;
+                }
+            }
+
             nodes = this.parseNode(tokens, true);
             if (nodes !== undefined) {
                 for (let i in nodes) {

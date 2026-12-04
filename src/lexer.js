@@ -330,7 +330,7 @@ class Lexer {
             if (char == '(') {
                 return [Token.Lbrac];
             }
-            if (char == '(') {
+            if (char == ')') {
                 return [Token.Rbrac];
             }
             if (char == '[') {

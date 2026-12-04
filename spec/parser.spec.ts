@@ -2,7 +2,7 @@ import "jasmine";
 import Lexer from "../src/lexer";
 import Parser from "../src/parser";
 import {
-    AstNode, Bool, CNOT, Double, Expression, H, Int, Let, Qubit,
+    AstNode, Bool, CNOT, Condition, Double, Expression, H, Int, Let, Qubit,
     Return, Str, Use, Variable, Plus, Minus, Times, Divide, Eq, Less, And
 } from "../src/ast";
 import { BadApplicationError, BadBindingError, BadIdentifierError, BadUseError } from "../src/errors";
@@ -109,6 +109,26 @@ describe("parser", () => {
                 ]))
             ]);
         });
+    });
+
+    it("preserves the contents of a parenthesized return expression", () => {
+        const subExpression = new Expression([new Int(2), new Plus(), new Int(3)]);
+        subExpression.repr = "(2+3)";
+        expect(parse("return (2 + 3) * 4;\n")).toEqual([
+            new Return(new Expression([
+                subExpression, new Times(), new Int(4)
+            ]))
+        ]);
+    });
+
+    it("captures a parenthesized if condition in a sub-expression", () => {
+        const nodes = parse("use q = Qubit();\nif (1 == 1) {\nX(q);\n}\n");
+        const condition = (nodes[1] as Condition).condition;
+        expect(condition.elements.length).toEqual(1);
+        expect(condition.elements[0] instanceof Expression).toBeTrue();
+        expect((condition.elements[0] as Expression).elements).toEqual([
+            new Int(1), new Eq(), new Int(1)
+        ]);
     });
 
     it("preserves both operands of a boolean conjunction", () => {

@@ -23,4 +23,14 @@ describe("lexer operators", () => {
             expect(new Lexer(source).lex()[0][0]).toEqual(token);
         });
     });
+
+    describe("lexer brackets", () => {
+        it("lexes opening and closing parentheses as distinct tokens", () => {
+            expect(new Lexer("(1)").lex().map(([token]) => token)).toEqual([
+                Token.Lbrac,
+                Token.Int,
+                Token.Rbrac
+            ]);
+        });
+    });
 });
