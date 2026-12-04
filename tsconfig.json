@@ -1,6 +1,7 @@
 {
     "compileOnSave": true,
     "compilerOptions": {
+        "outDir": "./dist",
         "target": "es6",
         "moduleResolution": "node",
         "baseUrl": ".",
@@ -11,5 +12,8 @@
             "es2017.object"
         ],
         "sourceMap": true
-    }
+    },
+    "include": [
+        "./src/**/*"
+    ]
 }
