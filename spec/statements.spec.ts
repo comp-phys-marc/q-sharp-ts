@@ -147,38 +147,47 @@ describe("conditionals", () => {
 
 describe("loops", () => {
     it("iterates a range in a for loop", () => {
-        const expected: any = new For(null, new Range(expr(new Int(1)), expr(new Int(3))), new Variable("idx"));
-        expected.inside = [hq];
+        const expected: any = new For([hq], new Range(expr(new Int(1)), expr(new Int(3))), new Variable("idx"));
         expect(parse("for idx in 1..3 {\nH(q);\n}\n")).toEqual([expected]);
     });
 
     it("iterates a stepped range", () => {
-        const expected: any = new For(null, new Range(expr(new Int(1)), expr(new Int(5)), expr(new Int(2))), new Variable("idx"));
-        expected.inside = [hq];
+        const expected: any = new For([hq], new Range(expr(new Int(1)), expr(new Int(5)), expr(new Int(2))), new Variable("idx"));
         expect(parse("for idx in 1..2..5 {\nH(q);\n}\nX(q);\n")).toEqual([expected, new X(new Id("q") as any)]);
     });
 
     it("iterates an open range", () => {
-        const expected: any = new For(null, new Range(expr(new Int(1)), new Continue()), new Variable("idx"));
-        expected.inside = [hq];
+        const expected: any = new For([hq], new Range(expr(new Int(1)), new Continue()), new Variable("idx"));
         expect(parse("for idx in 1... {\nH(q);\n}\n")).toEqual([expected]);
     });
 
     it("iterates a list of integers", () => {
-        const expected: any = new For(null, [new Int(1), new Int(2), new Int(3)], new Variable("idx"));
-        expected.inside = [hq];
+        const expected: any = new For([hq], [new Int(1), new Int(2), new Int(3)], new Variable("idx"));
         expect(parse("for idx in [1, 2, 3\n] {\nH(q);\n}\n")).toEqual([expected]);
     });
 
+    it("allows blank lines before the closing bracket of an integer list", () => {
+        const expected = new For([hq], [new Int(1), new Int(2)], new Variable("idx"));
+        expect(parse("for idx in [1, 2\n\n\n] {\nH(q);\n}\n")).toEqual([expected]);
+    });
+
+    it("iterates an integer list without a newline before the closing bracket", () => {
+        const expected = new For([hq], [new Int(1), new Int(2)], new Variable("i"));
+        expect(parse("for i in [1, 2] {\nH(q);\n}\n")).toEqual([expected]);
+    });
+
+    it("iterates a range with a reserved gate letter iterator", () => {
+        const expected = new For([hq], new Range(expr(new Int(0)), expr(new Int(2))), new Variable("i"));
+        expect(parse("for i in 0..2 {\nH(q);\n}\n")).toEqual([expected]);
+    });
+
     it("iterates a list of symbols", () => {
-        const expected: any = new For(null, [new Id("qa"), new Id("qb")] as any, new Variable("idx"));
-        expected.inside = [hq];
+        const expected: any = new For([hq], [new Id("qa"), new Id("qb")] as any, new Variable("idx"));
         expect(parse("import Std;\nfor idx in [qa, qb] {\nH(q);\n}\n")).toEqual([new Import(new Id("Std")), expected]);
     });
 
     it("supports a dummy iterator", () => {
-        const expected: any = new For(null, new Range(expr(new Int(1)), expr(new Int(2))), new Variable("_"));
-        expected.inside = [hq];
+        const expected: any = new For([hq], new Range(expr(new Int(1)), expr(new Int(2))), new Variable("_"));
         expect(parse("for _ in 1..2 {\nH(q);\n}\n")).toEqual([expected]);
     });
 
@@ -186,8 +195,8 @@ describe("loops", () => {
         expect(() => parse("for 1 in 1..3 {\n}\n")).toThrow(BadLoopError);
     });
 
-    it("rejects an unterminated integer list", () => {
-        expect(() => parse("for idx in [1, 2, 3] {\nH(q);\n}\n")).toThrow(BadIteratorError);
+    it("rejects an integer list without a closing bracket", () => {
+        expect(() => parse("for idx in [1, 2, 3\n{\nH(q);\n}\n")).toThrow(BadIteratorError);
     });
 
     it("parses a while loop with its condition", () => {

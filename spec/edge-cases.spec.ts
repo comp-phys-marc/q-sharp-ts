@@ -20,14 +20,12 @@ const hq = new H(new Id("q") as any);
 
 describe("for loop iterator forms", () => {
     it("expands a continued integer list", () => {
-        const expected: any = new For(null, [new Int(1), new Int(3), new Int(5), new Int(7), new Int(7)], new Variable("idx"));
-        expected.inside = [hq];
+        const expected: any = new For([hq], [new Int(1), new Int(3), new Int(5), new Int(7), new Int(7)], new Variable("idx"));
         expect(parse("for idx in [1, 3, ..., 7\n] {\nH(q);\n}\n")).toEqual([expected]);
     });
 
     it("iterates a single symbol", () => {
-        const expected: any = new For(null, [new Id("qa")] as any, new Variable("idx"));
-        expected.inside = [hq];
+        const expected: any = new For([hq], [new Id("qa")] as any, new Variable("idx"));
         expect(parse("import Std;\nfor idx in qa {\nH(q);\n}\n")).toEqual([new Import(new Id("Std")), expected]);
     });
 });

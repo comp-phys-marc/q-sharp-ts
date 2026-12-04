@@ -1392,12 +1392,19 @@ class Parser {
     for(tokens) {
         let iterName;
         let iterator;
-        if (this.matchNext(tokens, [Token.Dummy, Token.In]) || this.matchNext(tokens, [Token.Identifier, Token.In])) {
+        const iteratorTokenName = tokens.length > 0 ? Token[tokens[0][0]] : undefined;
+        const isNamedIterator = tokens.length > 1 && tokens[1][0] == Token.In &&
+            (tokens[0][0] == Token.Identifier || tokens[0][0] == Token.Dummy ||
+                (tokens[0][1] == undefined && /^[A-Za-z]+$/.test(iteratorTokenName)));
+        if (isNamedIterator) {
             if (this.matchNext(tokens, [Token.Dummy])) {
                 iterName = '_';
             }
-            else {
+            else if (this.matchNext(tokens, [Token.Identifier])) {
                 iterName = tokens[0][1].toString();
+            }
+            else {
+                iterName = iteratorTokenName.toLowerCase();
             }
             tokens = tokens.slice(2);
             if (this.matchNext(tokens, [Token.Lsqbrac, Token.Int])) {
@@ -1412,12 +1419,26 @@ class Parser {
             else {
                 iterator = new For(tokens, this.range(tokens)[0], new Variable(iterName));
             }
-            while (!this.matchNext(tokens, [Token.Newline])) {
-                tokens = tokens.slice(1);
+            let openingBrace = 0;
+            while (openingBrace < tokens.length && !this.matchNext(tokens.slice(openingBrace), [Token.Lcurlbrac])) {
+                openingBrace++;
             }
-            let k = 1;
+            if (openingBrace >= tokens.length) {
+                throw BadLoopError;
+            }
+            let k = openingBrace + 1;
             let clauseTokens = [];
-            while (tokens[k] != undefined && !this.matchNext(tokens.slice(k), [Token.Rcurlbrac])) {
+            let braceDepth = 1;
+            while (tokens[k] != undefined && braceDepth > 0) {
+                if (this.matchNext(tokens.slice(k), [Token.Lcurlbrac])) {
+                    braceDepth++;
+                }
+                else if (this.matchNext(tokens.slice(k), [Token.Rcurlbrac])) {
+                    braceDepth--;
+                    if (braceDepth == 0) {
+                        break;
+                    }
+                }
                 clauseTokens.push(tokens[k]);
                 k++;
             }
@@ -1502,7 +1523,9 @@ class Parser {
     matchIntList(tokens) {
         let args = [];
         let j = 0;
-        while (j < tokens.length && !this.matchNext(tokens.slice(j), [Token.Newline])) {
+        while (j < tokens.length &&
+            !this.matchNext(tokens.slice(j), [Token.Newline]) &&
+            !this.matchNext(tokens.slice(j), [Token.Rsqbrac])) {
             if (this.matchNext(tokens.slice(j), [Token.Int])) {
                 let val = this.matchInt(tokens.slice(j));
                 args.push(val);
@@ -1524,6 +1547,12 @@ class Parser {
             if (this.matchNext(tokens.slice(j), [Token.Comma])) {
                 j++;
             }
+        }
+        while (this.matchNext(tokens.slice(j), [Token.Newline])) {
+            j++;
+        }
+        if (!this.matchNext(tokens.slice(j), [Token.Rsqbrac])) {
+            throw BadIteratorError;
         }
         return args;
     }

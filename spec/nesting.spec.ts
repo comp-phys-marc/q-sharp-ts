@@ -1,7 +1,7 @@
 import "jasmine";
 import Lexer from "../src/lexer";
 import Parser from "../src/parser";
-import { AstNode, Condition, Function, Int, Plus, Return, Times, X } from "../src/ast";
+import { AstNode, Condition, For, Function, H, Int, Plus, Return, Times, X } from "../src/ast";
 
 function parse(source: string): Array<AstNode> {
     return new Parser(new Lexer(source).lex()).parse();
@@ -15,6 +15,16 @@ describe("nested control flow", () => {
         const inner = outer.ifClause[0] as Condition;
         expect(inner.ifClause.length).toEqual(1);
         expect(inner.ifClause[0] instanceof X).toBeTrue();
+    });
+
+    it("keeps an inner for loop inside the outer for loop", () => {
+        const nodes = parse("for i in [1, 2] {\nfor j in [3, 4] {\nH(q);\n}\n}\n");
+        const outer = nodes[0] as For;
+        expect(outer.inside.length).toEqual(1);
+        const inner = outer.inside[0] as For;
+        expect(inner.variable.name).toEqual("j");
+        expect(inner.inside.length).toEqual(1);
+        expect(inner.inside[0] instanceof H).toBeTrue();
     });
 });
 
