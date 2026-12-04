@@ -6,11 +6,11 @@ Q#, the high-level quantum programming language for quantum circuit specificatio
 
 Language documentation is provided by MicroSoft [here](https://learn.microsoft.com/en-us/azure/quantum/qsharp-overview).
 
-**NOTE: this version 0 package is experimental!**
+# New in Version 1.0.0
 
-# New in Version 0.1.5
-
-- Fixed range type array representation bug.
+- Fixed `BadLoopErrors`
+- Fixed sub-expressions delimited by parentheses
+- Added test coverage (shout out to Ishaan Kejriwal!)
 
 # Usage
 
