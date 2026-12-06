@@ -49,8 +49,7 @@ in portable web applications can be limited. This package provides JavaScript
 lexical and syntactic components for downstream compilers and static analyzers,
 browser-based editors, educational visualizations, and interoperability tools.
 It complements existing TypeScript quantum parsing work, including Qasm-ts and
-earlier implementations [@Kim_enabling_2025;
-@edwards_three_2023].
+earlier implementations [@kim_enabling_2025;@edwards_three_2023].
 The package is intended primarily for downstream tools that consume a
 structured Q# AST, including compilers and static analyzers.
 
