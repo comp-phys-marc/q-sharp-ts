@@ -27,7 +27,7 @@ function isLetter(c:string): boolean {
  * @return Whether the character is alphanumeric.
  */
 function isAlpha(c:string): boolean {
-    if (c.match(/^[_0-9a-zA-Z]+$/)) {
+    if (c && c.match(/^[_0-9a-zA-Z]+$/)) {
         return true;
     }
     return false;
