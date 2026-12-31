@@ -376,15 +376,15 @@ class Lexer {
                 return [Token.True];
             } else if (literal.toLowerCase() == 'false') {
                 return [Token.False];
-            } else if (literal.toLowerCase() == 'Zero') {
+            } else if (literal == 'Zero') {
                 return [Token.Zero];
-            } else if (literal.toLowerCase() == 'One') {
+            } else if (literal == 'One') {
                 return [Token.One];
-            } else if (literal.toLowerCase() == 'PauliX') {
+            } else if (literal == 'PauliX') {
                 return [Token.PauliX];
-            } else if (literal.toLowerCase() == 'PauliY') {
+            } else if (literal == 'PauliY') {
                 return [Token.PauliY];
-            } else if (literal.toLowerCase() == 'PauliZ') {
+            } else if (literal == 'PauliZ') {
                 return [Token.PauliZ];
             } else if (literal.toLowerCase() == 'if') {
                 return [Token.If];
